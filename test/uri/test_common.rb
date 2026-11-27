@@ -211,6 +211,11 @@ class URI::TestCommon < Test::Unit::TestCase
     assert_equal("\xE3\x81\x82\xE3\x81\x82".force_encoding("UTF-8"),
                  URI.decode_www_form_component("\xE3\x81\x82%E3%81%82".force_encoding("UTF-8")))
 
+    assert_equal(Encoding::UTF_8, URI.decode_www_form_component("%FF".b).encoding)
+    assert_equal(String, URI.decode_www_form_component(Class.new(String).new("a")).class)
+    assert_equal("\x82\x33\xE7\x34".b,
+                 URI.decode_www_form_component("\x82\x33\xE7\x34".force_encoding("GB18030")).b)
+
     assert_raise(ArgumentError){URI.decode_www_form_component("%")}
     assert_raise(ArgumentError){URI.decode_www_form_component("%a")}
     assert_raise(ArgumentError){URI.decode_www_form_component("x%a_")}

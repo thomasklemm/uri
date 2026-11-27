@@ -11,6 +11,7 @@
 
 require_relative "rfc2396_parser"
 require_relative "rfc3986_parser"
+require "cgi/escape"
 
 module URI
   # The default parser instance for RFC 2396.
@@ -428,7 +429,8 @@ module URI
   #
   # Related: URI.decode_uri_component (preserves <tt>'+'</tt>).
   def self.decode_www_form_component(str, enc=Encoding::UTF_8)
-    _decode_uri_component(/\+|%\h\h/, str, enc)
+    raise ArgumentError, "invalid %-encoding (#{str})" if /%(?!\h\h)/.match?(str)
+    CGI.unescape(str.b.to_s, Encoding::BINARY).force_encoding(enc)
   end
 
   # Like URI.encode_www_form_component, except that <tt>' '</tt> (space)
